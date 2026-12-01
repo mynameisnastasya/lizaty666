@@ -35,7 +35,7 @@ export function factPacket(input){
 export function validateDaily(packet,r){
  const norm=x=>x.toLowerCase().replace(/ё/g,"е").replace(/[^\p{L}\p{N}]+/gu," ").trim();
  const houseClaim=/(?:\bASC\b|\bMC\b|асцендент|(?:\d{1,2}(?:\s*[-–]?\s*(?:й|ый|ой|м|го|ом|е))?|перв\p{L}*|втор\p{L}*|трет\p{L}*|четв[её]рт\p{L}*|пят\p{L}*|шест\p{L}*|седьм\p{L}*|восьм\p{L}*|девят\p{L}*|десят\p{L}*|одиннадцат\p{L}*|двенадцат\p{L}*)\s+(?:натальн\p{L}*\s+)?дом\p{L}*)/iu;
- function validate(s,min,max){if(typeof s!=="string"||s.trim().length<min||s.length>max||/<[^>]*>|\[object Object\]|undefined|NaN/i.test(s)||(!packet.houseKnown&&houseClaim.test(s)))throw Error("bad_copy")}
+ function validate(s,min,max){if(typeof s!=="string"||s.trim().length<min||s.length>max||/<[^>]*>|\[object Object\]|\b(?:undefined|NaN)\b/.test(s)||(!packet.houseKnown&&houseClaim.test(s)))throw Error("bad_copy")}
  if(!r||!Array.isArray(r.daily)||!Array.isArray(r.long))throw Error("bad_schema");
  for(const k of fields){if(k==="activatedHouses"&&!packet.houseKnown){if(r[k]!=="")throw Error("houses_unknown");continue}validate(r[k],k==="headline"?3:k==="reflection"?15:30,k==="headline"?160:3000)}
  const seenCopy=new Set(),seenFocus=new Set(),seenAdvice=new Set();
