@@ -16,7 +16,12 @@ CREATE OR REPLACE FUNCTION astroday_worker_v3.guard_new_run()
 RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,astroday_worker_v3 AS $$
 DECLARE cap bigint; outstanding numeric;
 BEGIN
- SELECT max_outstanding_microusd INTO cap FROM astroday_worker_v3.guard WHERE singleton FOR UPDATE;
+ -- Advance the row version so a reservation that started under an older
+ -- REPEATABLE READ snapshot must retry before it can check the global total.
+ UPDATE astroday_worker_v3.guard
+ SET max_outstanding_microusd = max_outstanding_microusd
+ WHERE singleton
+ RETURNING max_outstanding_microusd INTO cap;
  IF NOT FOUND THEN RAISE EXCEPTION 'outstanding_cap_missing'; END IF;
  SELECT COALESCE(sum(reservation_microusd),0) INTO outstanding FROM astroday_worker_v3.runs WHERE settled_at IS NULL;
  IF outstanding+NEW.reservation_microusd>cap THEN RAISE EXCEPTION 'outstanding_cap_reached'; END IF;
