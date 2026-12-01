@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test astroday/release-v3/integration.test.mjs
+      - run: node --test astroday/release-v3/*.test.mjs
 
   database:
     runs-on: ubuntu-latest
@@ -51,3 +51,10 @@ jobs:
           set -eu
           docker exec -i "$PG_CONTAINER" psql -U postgres -d astroday_qa -v ON_ERROR_STOP=1 < astroday/release-v3/worker-v3-checkpoints.sql
           docker exec -i "$PG_CONTAINER" psql -U postgres -d astroday_qa -v ON_ERROR_STOP=1 < astroday/release-v3/worker-v3-checkpoint-tests.sql
+      - name: Apply and test provider reconciliation and cleanup
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -eu
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d astroday_qa -v ON_ERROR_STOP=1 < astroday/release-v3/worker-v3-reconcile.sql
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d astroday_qa -v ON_ERROR_STOP=1 < astroday/release-v3/worker-v3-reconcile-tests.sql
