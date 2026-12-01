@@ -43,7 +43,7 @@ export function validateReply(packet,reply){
 }
 
 export async function generateEditorial(packet,{apiKey,model,fetchImpl=globalThis.fetch,signal}={}){
- if(!apiKey)throw Error("editorial_key_missing");
+ if(!apiKey||typeof model!=="string"||!model.trim())throw Error("editorial_config_missing");
  const schema={type:"object",additionalProperties:false,required:["headline","readings"],properties:{headline:{type:"string"},readings:{type:"array",items:{type:"object",additionalProperties:false,required:["factId","focus","interpretation","recommendation"],properties:{factId:{type:"string"},focus:{type:"string"},interpretation:{type:"string"},recommendation:{type:"string"}}}}}};
  const r=await fetchImpl("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},signal,body:JSON.stringify({model,store:false,instructions,input:JSON.stringify({day:packet.day,houseKnown:packet.houseKnown,aspects:packet.aspects,history:packet.history}),max_output_tokens:Math.min(16000,Math.max(1800,packet.aspects.length*750)),text:{format:{type:"json_schema",name:"astroday_long_editorial",strict:true,schema}}})});
  if(!r.ok)throw Error("editorial_http_"+r.status);const b=await r.json();if(b.status!=="completed")throw Error("editorial_incomplete");const t=(b.output??[]).flatMap(x=>x.content??[]).filter(x=>x.type==="output_text").map(x=>x.text).join("");if(!t)throw Error("editorial_empty");return {reply:validateReply(packet,JSON.parse(t)),usage:b.usage??null,model:b.model??model}
