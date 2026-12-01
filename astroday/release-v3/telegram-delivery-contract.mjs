@@ -1,17 +1,17 @@
 // QA candidate, no production writes or live send. Scheduler must check verified entitlement for local date, atomically claim unique owner/date/part in canonical outbox and persist message IDs; recheck consent and entitlement before each part. A transport timeout is ambiguous, not permission to resend. Same stored forecast, no OpenAI call in formatting.
-const version="astroday.telegram.v1";
+const version="astroday.telegram.v1.1";
 export function localClock(now,timezone){const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:timezone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(now)).map(x=>[x.type,x.value]));return {date:p.year+"-"+p.month+"-"+p.day,time:p.hour+":"+p.minute}}
 
 export function deliveryDecision({profile,access,now,forecast,existing}) {
- if(!Number.isFinite(now)||!profile?.identityVerified||!profile?.telegramLinked||profile.deliveryEnabled!==true||!profile.chatId)return {action:"skip",reason:"not_opted_in_or_linked"};
- if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(profile.deliveryTime??""))return {action:"skip",reason:"invalid_delivery_time"};
+ if(!Number.isFinite(now)||!profile?.ownerId||!profile.identityVerified||!profile.telegramLinked||profile.deliveryEnabled!==true||!profile.chatId)return {action:"skip",reason:"not_opted_in_or_linked"};
  let clock;try{clock=localClock(now,profile.timezone)}catch{return {action:"skip",reason:"invalid_timezone"}}
- if(clock.time<profile.deliveryTime)return {action:"skip",reason:"not_due"};
  const paid=access?.paidCoversDate===true&&access.date===clock.date;
  const trial=access?.trialDate===clock.date&&access?.trialReady===true;
  if(!paid&&!trial)return {action:"skip",reason:"no_entitlement"};
+ if(!trial){if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(profile.deliveryTime??""))return {action:"skip",reason:"invalid_delivery_time"};if(clock.time<profile.deliveryTime)return {action:"skip",reason:"not_due"}}
  if(existing?.status==="sent")return {action:"skip",reason:"already_sent"};
- if(["sending","review"].includes(existing?.status))return {action:"skip",reason:"in_flight_or_ambiguous"};
+ if(existing?.status==="blocked")return {action:"skip",reason:"bot_blocked"};
+ if(["sending","review","queued"].includes(existing?.status))return {action:"skip",reason:"in_flight_or_ambiguous"};
  if(existing?.retryAt&&now<existing.retryAt)return {action:"skip",reason:"retry_not_due"};
  if(!forecast||forecast.status!=="ready"||forecast.date!==clock.date||forecast.ownerId!==profile.ownerId||forecast.complete!==true||!forecast.contentVersion)return {action:paid?"ensure_forecast":"wait_for_trial",date:clock.date};
  return {action:"enqueue",date:clock.date,contentVersion:forecast.contentVersion,source:"persisted_forecast"};
