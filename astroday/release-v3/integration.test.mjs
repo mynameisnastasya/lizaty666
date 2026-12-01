@@ -15,7 +15,7 @@ function result(days){return {status:"completed",model:"mock-only",output:[{cont
 const asRow=(view)=>({...view,ownerId:profile.ownerId,contentVersion:"fixture-v4",status:"ready"});
 const dayJob={id:"fixture_job_01",mode:"batch",model:"gpt-6.1-terra",dates:[day],outputTokens:8000,profileRevision:p.profileRevision};
 const today=day;
-const planArgs={today,periodStart:today,periodEndExclusive:period.addDays(today,30),verifiedPayment:true,profileRevision:p.profileRevision,approvedModels:["gpt-6.1-terra"],maxReservedUsd:2,requestId:"synthetic_order_01",factEstimates:Object.fromEntries(Array.from({length:30},(_,i)=>[period.addDays(today,i),{complete:true,inputTokens:3000,outputTokens:5000}]))};
+const planArgs={today,periodStart:today,periodEndExclusive:period.addDays(today,30),verifiedPayment:true,profileRevision:p.profileRevision,approvedModels:["gpt-6.1-terra"],approvedModel:"gpt-6.1-terra",maxReservedUsd:2,requestId:"synthetic_order_01",factEstimates:Object.fromEntries(Array.from({length:30},(_,i)=>[period.addDays(today,i),{complete:true,inputTokens:3000,outputTokens:5000}]))};
 test("verified trial, one day and return saved",()=>{
   const a={identityVerified:true,profileValid:true,today,requestedDate:today};
   assert.equal(trialDecision(a).action,"reserve_once");
