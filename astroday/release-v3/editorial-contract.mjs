@@ -36,13 +36,13 @@ export function validateReply(packet,reply){
  const ids=new Set(packet.aspects.map(x=>x.id)),seen=new Set();
  if(typeof reply?.headline!=="string"||!reply.headline.trim()||reply.headline.length>160||!Array.isArray(reply.readings)||reply.readings.length!==ids.size)throw Error("invalid_editorial");
  const house=/(?:\bASC\b|\bMC\b|асцендент|(?:\d{1,2}(?:\s*[-–]?\s*(?:й|ый|ой|м|го|ом|е))?|перв\p{L}*|втор\p{L}*|трет\p{L}*|четв[её]рт\p{L}*|пят\p{L}*|шест\p{L}*|седьм\p{L}*|восьм\p{L}*|девят\p{L}*|десят\p{L}*|одиннадцат\p{L}*|двенадцат\p{L}*)\s+(?:натальн\p{L}*\s+)?дом\p{L}*)/iu;
- const check=(v,min,max)=>{if(typeof v!=="string"||v.trim().length<min||v.length>max||/<[^>]*>|undefined|NaN|\[object Object\]/i.test(v)||(!packet.houseKnown&&house.test(v)))throw Error("invalid_copy")};
+ const check=(v,min,max)=>{if(typeof v!=="string"||v.trim().length<min||v.length>max||/<[^>]*>|\b(?:undefined|NaN)\b|\[object Object\]/.test(v)||(!packet.houseKnown&&house.test(v)))throw Error("invalid_copy")};
  check(reply.headline,1,160);
  for(const x of reply.readings){if(!ids.has(x.factId)||seen.has(x.factId))throw Error("unexpected_fact");seen.add(x.factId);check(x.focus,1,200);check(x.interpretation,80,4500);check(x.recommendation,25,1500);if(packet.history.some(h=>h.factId===x.factId&&h.focus.trim().toLowerCase()===x.focus.trim().toLowerCase()))throw Error("repeated_focus")}
  return reply
 }
 
-export async function generateEditorial(packet,{apiKey,model="gpt-5.4-mini",fetchImpl=globalThis.fetch,signal}={}){
+export async function generateEditorial(packet,{apiKey,model,fetchImpl=globalThis.fetch,signal}={}){
  if(!apiKey)throw Error("editorial_key_missing");
  const schema={type:"object",additionalProperties:false,required:["headline","readings"],properties:{headline:{type:"string"},readings:{type:"array",items:{type:"object",additionalProperties:false,required:["factId","focus","interpretation","recommendation"],properties:{factId:{type:"string"},focus:{type:"string"},interpretation:{type:"string"},recommendation:{type:"string"}}}}}};
  const r=await fetchImpl("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},signal,body:JSON.stringify({model,store:false,instructions,input:JSON.stringify({day:packet.day,houseKnown:packet.houseKnown,aspects:packet.aspects,history:packet.history}),max_output_tokens:Math.min(16000,Math.max(1800,packet.aspects.length*750)),text:{format:{type:"json_schema",name:"astroday_long_editorial",strict:true,schema}}})});
