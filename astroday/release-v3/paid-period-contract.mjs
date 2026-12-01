@@ -7,7 +7,7 @@ export function addDays(d,n){if(!validDate(d)||!Number.isInteger(n))throw Error(
 
 export function quote(model,mode,input,output){if(!Object.hasOwn(prices,model)||!["standard","batch"].includes(mode)||![input,output].every(x=>Number.isSafeInteger(x)&&x>=0))throw Error("bad_quote");const rate=prices[model],factor=mode==="batch"?.5:1;return (input*rate[0]+output*rate[1])*factor/1e6}
 
-export function plan({today,periodStart,periodEndExclusive,verifiedPayment,profileRevision,readyDates=[],activeDates=[],factEstimates={},approvedModels=[],maxReservedUsd,requestId,approvedModel=policy.primary,scheduledDueByDate={}}){
+export function plan({today,periodStart,periodEndExclusive,verifiedPayment,profileRevision,readyDates=[],activeDates=[],factEstimates={},approvedModels=[],maxReservedUsd,requestId,approvedModel,scheduledDueByDate={}}){
  if(!verifiedPayment||![today,periodStart,periodEndExclusive].every(validDate)||typeof profileRevision!=="string"||!profileRevision||!/^[a-zA-Z0-9_-]{8,80}$/.test(requestId??""))throw Error("unverified_period");
  if(!approvedModels.includes(approvedModel)||!Object.hasOwn(prices,approvedModel))throw Error("model_not_approved");
  if(!Number.isFinite(maxReservedUsd)||maxReservedUsd<=0)throw Error("missing_budget");
