@@ -58,3 +58,10 @@ jobs:
           set -eu
           docker exec -i "$PG_CONTAINER" psql -U postgres -d astroday_qa -v ON_ERROR_STOP=1 < astroday/release-v3/worker-v3-reconcile.sql
           docker exec -i "$PG_CONTAINER" psql -U postgres -d astroday_qa -v ON_ERROR_STOP=1 < astroday/release-v3/worker-v3-reconcile-tests.sql
+      - name: Apply and test global outstanding cap and admin alert deduplication
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -eu
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d astroday_qa -v ON_ERROR_STOP=1 < astroday/release-v3/worker-v3-outstanding-guard.sql
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d astroday_qa -v ON_ERROR_STOP=1 < astroday/release-v3/worker-v3-outstanding-guard-tests.sql
