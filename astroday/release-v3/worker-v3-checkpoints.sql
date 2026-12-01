@@ -30,7 +30,7 @@ BEGIN
     p_patch ? 'providerStatus' AND p_to NOT IN ('submitted','terminal')
  THEN RAISE EXCEPTION 'unexpected_provider_patch'; END IF;
  IF p_to='retry_later' THEN
-  IF p_patch->>'resumeState' IS DISTINCT FROM CASE WHEN p_from='uploading' THEN 'reserved' ELSE 'file_ready' END
+  IF p_patch->>'resumeState' IS DISTINCT FROM (CASE WHEN p_from='uploading' THEN 'reserved' ELSE 'file_ready' END)
   THEN RAISE EXCEPTION 'invalid_retry_resume'; END IF;
   IF r.retry_count>=3 THEN p_to='review'; END IF;
  END IF;
