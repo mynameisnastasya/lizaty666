@@ -44,3 +44,10 @@ jobs:
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
         run: docker exec -i "$PG_CONTAINER" psql -U postgres -d astroday_qa -v ON_ERROR_STOP=1 < astroday/release-v3/worker-v3-transaction-tests.sql
+      - name: Apply and test persistent Batch checkpoints
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -eu
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d astroday_qa -v ON_ERROR_STOP=1 < astroday/release-v3/worker-v3-checkpoints.sql
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d astroday_qa -v ON_ERROR_STOP=1 < astroday/release-v3/worker-v3-checkpoint-tests.sql
