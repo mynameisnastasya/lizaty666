@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Интерактивная демонстрация нового дизайна ASTRODAY 3.0.">
+  <meta name="theme-color" content="#111013">
+  <meta name="astroday-design-revision" content="26">
+  <link rel="icon" href="../favicon.ico">
+  <title>ASTRODAY 3.0 · Дизайн приложения</title>
+  <style>
+    html { color-scheme: dark; background: #111013; }
+    body { margin: 0; }
+    .preview-bar { display:flex; justify-content:center; gap:.4rem 1.25rem; flex-wrap:wrap; align-items:center; padding:.4rem .85rem; min-height:44px; box-sizing:border-box; font: 500 .875rem/1.4 system-ui,sans-serif; color:#f4ebea; background:#20191d; border-bottom:1px solid #49323a; }
+    .preview-bar a { display:inline-flex; align-items:center; min-height:34px; color:#f4a8b9; text-underline-offset:3px; }
+    .preview-bar a:focus-visible { outline:2px solid #c9a66c; outline-offset:4px; }
+    #root { min-width: 0; }
+  </style>
+</head>
+<body>
+  <header class="preview-bar"><span>Демонстрация дизайна ASTRODAY 3.0</span><a href="https://lizty666-stage.up.railway.app/app">Открыть личный кабинет</a></header>
+  <div id="root"></div>
+  <script type="module" src="./astroday-design.js"></script>
+</body>
+</html>
