@@ -1,0 +1,133 @@
+{
+  "note": "Executed deterministic in-memory fixtures and mocked HTTP only, not live generation or database concurrency",
+  "tests": [
+    [
+      "full_fixture",
+      true
+    ],
+    [
+      "missing_aspect",
+      true
+    ],
+    [
+      "duplicate_meaning",
+      true
+    ],
+    [
+      "duplicate_advice",
+      true
+    ],
+    [
+      "repeat_long_focus",
+      true
+    ],
+    [
+      "unknown_houses",
+      true
+    ],
+    [
+      "missing_voc",
+      true
+    ],
+    [
+      "trial_once",
+      true
+    ],
+    [
+      "trial_retry",
+      true
+    ],
+    [
+      "trial_saved",
+      true
+    ],
+    [
+      "trial_other_date",
+      true
+    ],
+    [
+      "trial_join",
+      true
+    ],
+    [
+      "reject_unauth",
+      true
+    ],
+    [
+      "bad_matrix",
+      true
+    ],
+    [
+      "mock_structured_output",
+      true
+    ]
+  ],
+  "fixtureInput": {
+    "calculationStatus": "verified_v2",
+    "date": "2026-12-01",
+    "houseKnown": false,
+    "lunar": [
+      {
+        "id": "m",
+        "label": "Луна в Деве"
+      }
+    ],
+    "daily": [
+      {
+        "id": "s1",
+        "label": "Меркурий квадрат Меркурий"
+      },
+      {
+        "id": "s2",
+        "label": "Марс оппозиция Марс"
+      }
+    ],
+    "long": [
+      {
+        "id": "l1",
+        "label": "Нептун соединение Венера",
+        "transit": "Neptune",
+        "natal": "Venus"
+      }
+    ],
+    "wealth": {
+      "status": "none"
+    },
+    "voc": {
+      "status": "present",
+      "intervals": []
+    }
+  },
+  "fixtureReply": {
+    "headline": "Не спорь на автомате",
+    "atmosphere": "Сегодня полезно различать необходимость срочного решения и привычку реагировать резко.",
+    "lunarReading": "Луна в Деве помогает заметить мелочи, которые требуют внимания.",
+    "activatedHouses": "",
+    "attention": "Прежде чем ответить, проверь, правильно ли поняла вопрос.",
+    "good": "Сверяй рабочие договорённости с конкретным списком задач.",
+    "important": "Не соглашайся на дополнительные обязательства только из-за неловкости.",
+    "reflection": "Какой вопрос сегодня удалось прояснить?",
+    "daily": [
+      {
+        "id": "s1",
+        "focus": "Рабочие формулировки",
+        "meaning": "В символике квадрата Меркуриев может проявиться разница между тем, как ты формулируешь задачу, и тем, как её слышит другой человек. Стоит уточнять условия.",
+        "recommendation": "Перед отправкой важного сообщения перечитай его и выдели конкретный вопрос."
+      },
+      {
+        "id": "s2",
+        "focus": "Темп действия",
+        "meaning": "Оппозиция Марсов может проявиться как столкновение собственного темпа и чужих требований. Не каждую срочную задачу обязательно решать в ту же минуту.",
+        "recommendation": "Раздели рабочую нагрузку на обязательную и ту, которую можно перенести."
+      }
+    ],
+    "long": [
+      {
+        "id": "l1",
+        "focus": "Идеализация симпатии",
+        "meaning": "Соединение Нептуна с Венерой в астрологической интерпретации может стать поводом проверить, насколько симпатия связана с реальным поведением другого человека, а не с ожиданиями.",
+        "recommendation": "Запиши отдельно факты о договорённости и то, что ты предполагаешь."
+      }
+    ]
+  }
+}
