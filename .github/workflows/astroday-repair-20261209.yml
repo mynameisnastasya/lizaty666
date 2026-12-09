@@ -1,0 +1,36 @@
+name: Astroday December 9 repair
+on:
+  push:
+    paths:
+      - '.github/workflows/astroday-repair-20261209.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: astroday-repair-20261209
+  cancel-in-progress: false
+jobs:
+  repair:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_PUBLIC_URL || secrets.DATABASE_URL }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+    steps:
+      - name: Check configuration without exposing secrets
+        shell: bash
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$TELEGRAM_BOT_TOKEN" ]; then
+            echo "::error::Database or Telegram repository secret is missing"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: 29880d7199f321bc23ff8188fb49c5c26fe9d6af
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - name: Redeliver confirmed recipients
+        shell: bash
+        run: |
+          bun -e 'import {redeliver} from "./astroday/repair-20261209.mjs"; const r=await redeliver(); if(r.errors||r.review||r.candidates!==4||r.sent+r.skipped!==4) process.exit(1)'
