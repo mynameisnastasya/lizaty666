@@ -89,13 +89,17 @@ async function run(fn,label,button){
   if(busy)return
   busy=true
   const rev=revision,prev=button?.innerHTML
-  if(button){button.disabled=true;button.textContent=label}
+  if(button){
+    button.disabled=true
+    if(button.classList.contains('box'))button.setAttribute('aria-busy','true')
+    else button.textContent=label
+  }
   if($('message'))$('message').textContent=''
   try{
     const next=await fn()
     if(rev===revision)next()
   }catch(e){if(rev===revision)report(e)}
-  finally{if(revision===rev){busy=false;if(button){button.disabled=false;button.innerHTML=prev}}}
+  finally{if(revision===rev){busy=false;if(button){button.disabled=false;button.removeAttribute('aria-busy');button.innerHTML=prev}}}
 }
 function start(button){
   clear();launch=button
@@ -128,7 +132,7 @@ function grid(focus){
     <button id="map" class="${mode||state.profile?'plain':'primary'}">${calc?'Рассчитать другую карту':state.profile?'Рассчитать отдельно':'Рассчитать мою карту'}</button>
     ${mode==='general'?'<p>Читаем без времени рождения. Открыты общие письма и практики.</p>':!calc?'<button id="general" class="plain">Не знаю точное время</button>':''}</section>
     <div class="rail"><strong>Декабрь</strong><span>Открыто ${state.opened.length} из 12</span></div>
-    <div class="boxes">${boxes}</div><small class="foot">Каждый день в 00:00 · ${state.zone==='Asia/Novokuznetsk'?'Кемерово (UTC+7)':esc(state.zone)}${state.preview?'<br>Превью 17 декабря · готов первый дом':''}</small>`,focus)
+    <div id="locked" role="status"></div><div class="boxes">${boxes}</div><small class="foot">Каждый день в 00:00 · ${state.zone==='Asia/Novokuznetsk'?'Кемерово (UTC+7)':esc(state.zone)}${state.preview?'<br>Превью 17 декабря · готов первый дом':''}</small>`,focus)
   $('map').onclick=form
   if($('general'))$('general').onclick=()=>{mode='general';grid('day1')}
   if($('profile'))$('profile').onclick=()=>calculate('profile',{},$('profile'))
@@ -136,15 +140,19 @@ function grid(focus){
     const button=$('day'+(i+1))
     button.onclick=()=>{
       if(!d.available){
-        const hint=stage.querySelector('.rail span')
-        hint.textContent='Откроется '+Number(d.day.slice(8))+' декабря'+(state.preview?' · в превью только I дом':'')
-        hint.setAttribute('role','status')
+        const hint=$('locked')
+        hint.textContent=roman[i]+' дом · '+(d.prepared||state.preview?'Откроется '+Number(d.day.slice(8))+' декабря':'Письмо ещё готовится')+(state.preview?' · в превью только I дом':'')
+
         hint.scrollIntoView({block:'nearest'})
         return
       }
       if(!mode)return form()
       run(async()=>{
         const {letter}=await api('open',{mode,ticket:calc?.ticket,day:i+1})
+        if(button.isConnected&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+          button.classList.add('unsealed')
+          await new Promise(resolve=>setTimeout(resolve,180))
+        }
         return ()=>{if(!state.opened.includes(i+1))state.opened.push(i+1);showLetter(letter)}
       },'Открываю…',button)
     }
@@ -171,6 +179,9 @@ function form(){
   let id,seq=0,timer
   const rev=revision
   const city=$('city')
+  for(const field of ['date','time','city','unknown']){
+    $(field).addEventListener('input',()=>{$('message').textContent=''})
+  }
   city.oninput=()=>{
     id=null;const n=++seq
     clearTimeout(timer)
@@ -240,7 +251,10 @@ document.addEventListener('visibilitychange',async()=>{
   const rev=revision
   try{
     const data=await api('state')
-    if(rev===revision&&data.scope!==state?.scope)close()
+    if(rev===revision){
+      if(data.scope!==state?.scope)close()
+      else if(screen==='grid'){state=data;grid()}
+    }
   }catch{if(rev===revision)close()}
   finally{stage.style.visibility=''}
 })

@@ -88,3 +88,9 @@ h3{font-size:16px;color:#efb698;margin:20px 0 5px}
   @keyframes turn{from{transform:rotate(-32deg) scale(.79)}}
 }
 .headline{color:#ffcfad;font:600 22px/1.12 var(--display);text-align:center;margin:18px auto 12px}
+#locked:not(:empty){margin:0 0 12px;color:#ffcfad;font-size:14px}
+.box[aria-busy]{cursor:wait;opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ .box.unsealed .lid{transform:translateY(-90%);transition:transform .18s}
+ .box.unsealed .seal{transform:rotate(30deg) scale(1.15);opacity:0;transition:transform .18s,opacity .18s}
+}

@@ -1,0 +1,5 @@
+*.sqlite*
+*.b64
+__pycache__/
+*.png
+node_modules/
