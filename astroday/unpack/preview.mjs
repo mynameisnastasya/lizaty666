@@ -37,7 +37,8 @@ const server=Bun.serve({port,hostname:'127.0.0.1',maxRequestBodySize:4096,async 
   if(path.startsWith('/_api/unpack/'))return handle(req)
   if(path==='/'||path==='/app')return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store',
    'Content-Security-Policy':"default-src 'self' data:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'"}})
-  if(/^\/_lunar\/font\/[\w-]+\.ttf$/.test(path))return new Response(Bun.file(dir+'/'+path.split('/').pop()))
+  if(path==='/_lunar/fonts.css')return new Response(Bun.file(dir+'/fonts.css'))
+  if(/^\/_lunar\/font\/s\/[a-z]+\/v\d+\/[\w-]+\.ttf$/.test(path))return new Response(Bun.file(dir+'/'+path.split('/').pop()))
   if(path.startsWith('/_api/'))return Response.json({json:{signedIn:false}},{status:path.includes('auth/')?401:200})
   return new Response('В превью доступны календарь и первый дом.',{status:404})
 }})
