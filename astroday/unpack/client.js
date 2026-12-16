@@ -251,11 +251,11 @@ function grid(focus) {
   render(
     'grid',
     `<div class="intro"><div class="eyebrow"><i>✦</i> 12 писем к себе <i>✦</i></div><h1>Распакуй <em>себя</em></h1>
-    <p>Распаковываем себя по одной теме в день. В карте ищем подсказки, а решения оставляем за собой.</p></div>
+    <p>Какие решения ты до сих пор принимаешь ради чужого одобрения? Открывай по одному дому в день и выбирай, что заберёшь с собой в 2027 год.</p></div>
     <section class="map">${summary}
     ${state.profile && !calc ? '<button id="profile" class="primary">Использовать мою карту</button>' : ''}
     <button id="map" class="${mode || state.profile ? 'plain' : 'primary'}">${calc ? 'Рассчитать другую карту' : state.profile ? 'Рассчитать отдельно' : 'Рассчитать мою карту'}</button>
-    ${mode === 'general' ? '<p>Читаем без времени рождения. Открыты общие письма и практики.</p>' : !calc ? '<button id="general" class="plain">Не знаю точное время</button>' : ''}</section>
+    ${mode === 'general' ? '<p>Можно начать с того, что ты сама замечаешь в себе. Открой общее письмо и практику.</p>' : !calc ? '<button id="general" class="plain">Не знаю точное время</button>' : ''}</section>
     <div class="rail"><strong>Декабрь</strong><span>Открыто ${state.opened.length} из 12</span></div>
     <div id="locked" role="status"></div><div class="boxes">${boxes}</div><small class="foot">Каждый день в 00:00 · ${state.zone === 'Asia/Novokuznetsk' ? 'Кемерово (UTC+7)' : esc(state.zone)}${state.preview ? '<br>Превью 17 декабря · готов первый дом' : ''}</small>`,
     focus,
@@ -423,14 +423,17 @@ function showLetter(l) {
     <div class="hook">${paras(l.hook)}</div>
     ${
       l.sign
-        ? `<aside>Твой первый дом начинается ${idx === 7 ? 'во' : 'в'} ${cases[idx]}.<br>${l.planets.length ? 'В этом доме — ' + planetList(l.planets.map((p) => p.body)) + '.' : 'В нём нет планет. Тема дома раскрывается через знак на его начале.'}</aside>`
-        : '<aside>Общее письмо. Без точного времени и места рождения нельзя определить Асцендент и границы домов.</aside>'
+        ? `<aside>Твой первый дом начинается ${idx === 7 ? 'во' : 'в'} ${cases[idx]}.<br>${l.planets.length ? 'В этом доме — ' + planetList(l.planets.map((p) => p.body)) + '.' : 'В нём нет планет. Первое впечатление разберём по знаку Асцендента.'}</aside>`
+        : '<aside>Общее письмо. Без точного времени рождения мы не знаем, где начинаются дома. Сегодня поработаем с тем, что ты можешь заметить сама.</aside>'
     }
     ${paras(l.reading)}
     ${(l.planets || []).map((p) => '<h2>' + names[p.body] + ' в первом доме</h2>' + paras(p.text)).join('')}
-    ${l.together ? paras(l.together) : ''}<div class="line">✦</div>
-    ${l.choices.map(([t, p]) => '<h3>' + esc(t) + '</h3><p>' + esc(p) + '</p>').join('')}
-    <section class="practice"><div class="eyebrow">Практика дня</div><h2>Два снимка</h2>${l.practice.map(([time, t, p]) => '<h3>' + esc(t) + ' · ' + esc(time) + '</h3><p>' + esc(p) + '</p>').join('')}<small>Фото и ответы остаются у тебя. Ничего отправлять не нужно.</small></section>
+    ${l.together ? '<div class="synthesis"><h2>Как это проявляется вместе</h2>' + paras(l.together) + '</div>' : ''}
+    <div class="line">✦</div>
+    <div class="eyebrow">Что меняем в 2027 году</div>
+    ${l.choices.map(([t, p], i) => '<h3>0' + (i + 1) + '. ' + esc(t) + '</h3><p>' + esc(p) + '</p>').join('')}
+    <section class="practice"><div class="eyebrow">Практика дня</div><h2>Две фотографии</h2>${l.practice.map(([time, t, p]) => '<h3>' + esc(t) + ' · ' + esc(time) + '</h3><p>' + esc(p) + '</p>').join('')}<small>Фото и ответы остаются у тебя. Ничего отправлять не нужно.</small></section>
+    <section class="takeaway"><div class="eyebrow">Моё правило на 2027 год</div><p>${esc(l.rule)}</p></section>
     <button id="done" class="primary">Вернуться к коробочкам</button></article>`,
   )
   $('done').onclick = back

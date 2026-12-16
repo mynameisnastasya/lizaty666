@@ -21,7 +21,7 @@ try {
   assert.equal(app.html(html) === decorate(html), true)
   assert.equal(decorate(decorate(html)) === decorate(html), true)
   assert.ok(app.html(html).includes('id="unpack-entry"'))
-  assert.ok(!app.html(html).includes('за столом совсем другой вечер'))
+  assert.ok(!app.html(html).includes('А тебе самой он понравился?'))
   const state = await app.api(
     new Request('http://demo/_api/unpack/state', {
       method: 'POST',

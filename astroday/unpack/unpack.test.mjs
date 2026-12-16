@@ -162,3 +162,25 @@ test('no early letters, no double count, no cross-account ticket and no expired 
   move(Date.parse(cfg.entryEndsAt))
   expect((await send('open', data)).error).toBe('closed')
 })
+
+test('each first-house letter has a distinct message, action plan and takeaway', () => {
+  const versions = [...signs.map((sign) => firstLetter({ sign, planets: [] })), firstLetter(null)]
+  for (const k of ['title', 'hook', 'reading', 'rule']) {
+    expect(new Set(versions.map((l) => l[k])).size).toBe(13)
+  }
+  for (const v of versions) {
+    expect(v.version).toBe(2)
+    expect(v.choices).toHaveLength(3)
+    expect(v.practice.map(([t]) => t)).toEqual(['10 минут', '35 минут', '15 минут'])
+    expect(JSON.stringify(v)).not.toMatch(/undefined|TODO|заглушк/)
+  }
+  expect(new Set(versions.flatMap((v) => v.choices.map(([, step]) => step))).size).toBe(39)
+  expect(firstLetter({ sign: 'libra', planets: ['Mars'] }).together).toContain('Марс в первом доме')
+  expect(firstLetter({ sign: 'libra', planets: ['Moon'] }).together).toBeNull()
+  expect(firstLetter(null).together).toBeNull()
+  for (const a of bodies)
+    for (const b of bodies)
+      if (a !== b) {
+        expect(firstLetter({ sign: 'aries', planets: [a, b] }).together).not.toMatch(/undefined/)
+      }
+})
