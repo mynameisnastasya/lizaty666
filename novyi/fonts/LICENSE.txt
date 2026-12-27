@@ -1,2 +1,1 @@
-Cormorant Garamond, Manrope и DM Mono: лицензия SIL Open Font License 1.1 (https://openfontlicense.org). Файлы те же, что были на прежнем сайте.
-Alumni Sans и Golos Text: лицензия SIL Open Font License 1.1 (alumni-OFL.txt), взяты из github.com/google/fonts, оставлены только нужные буквы.
+Manrope и Cormorant Garamond: лицензия SIL Open Font License 1.1 (https://openfontlicense.org). Файлы те же, что были на прежнем сайте.

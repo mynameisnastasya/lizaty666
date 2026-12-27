@@ -1,0 +1,1 @@
+import{__toESM as h,require_jsx_runtime as p}from"./c-JNKK2NMH.js";var s=h(p(),1),_=({name:i,w:r,h:t,m:e,sizes:o,alt:g,first:m})=>(0,s.jsx)("img",{src:`/novyi/img/${i}.webp`,srcSet:`/novyi/img/${i}-m.webp ${e}w, /novyi/img/${i}.webp ${r}w`,sizes:o,width:r,height:t,alt:g,decoding:"async",...m?{fetchPriority:"high"}:{loading:"lazy"}});export{_ as Photo};
