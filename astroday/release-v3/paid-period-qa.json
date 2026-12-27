@@ -1,0 +1,233 @@
+{
+  "scope": "synthetic planning and mocked output only; no live API, billing, or DB",
+  "policy": {
+    "version": "astroday.period.v1",
+    "primary": "gpt-6.1-terra",
+    "fallback": "gpt-6.2-sol",
+    "benchmark": "gpt-6.2-astra",
+    "experimental": "gpt-6-luna",
+    "maxDaysPerRequest": 5,
+    "maxOutputTokens": 48000,
+    "urgentDays": 2,
+    "planningHorizonDays": 366
+  },
+  "tests": [
+    [
+      "30_dates",
+      true
+    ],
+    [
+      "first_two_direct",
+      true
+    ],
+    [
+      "5_day_cap",
+      true
+    ],
+    [
+      "no_charge_for_ready",
+      true
+    ],
+    [
+      "join_active",
+      true
+    ],
+    [
+      "unpaid",
+      true
+    ],
+    [
+      "no_unapproved",
+      true
+    ],
+    [
+      "budget",
+      true
+    ],
+    [
+      "leap",
+      true
+    ],
+    [
+      "bad_date",
+      true
+    ],
+    [
+      "exclusive_end",
+      true
+    ],
+    [
+      "oversize",
+      true
+    ],
+    [
+      "price_ratio",
+      true
+    ],
+    [
+      "request_schema",
+      true
+    ],
+    [
+      "privacy",
+      true
+    ],
+    [
+      "jsonl",
+      true
+    ],
+    [
+      "all_outputs",
+      true
+    ],
+    [
+      "partial_only_retry_missing",
+      true
+    ],
+    [
+      "incomplete_response",
+      true
+    ],
+    [
+      "batch_id",
+      true
+    ],
+    [
+      "batch_failure",
+      true
+    ],
+    [
+      "stale_profile",
+      true
+    ]
+  ],
+  "plan": {
+    "jobs": [
+      {
+        "id": "synthetic_order_01_2026-12-01_2026-12-01",
+        "dates": [
+          "2026-12-01"
+        ],
+        "mode": "standard",
+        "model": "gpt-6.1-terra",
+        "inputTokens": 5000,
+        "outputTokens": 5000,
+        "reservedUsd": 0.03,
+        "profileRevision": "qa1"
+      },
+      {
+        "id": "synthetic_order_01_2026-12-02_2026-12-02",
+        "dates": [
+          "2026-12-02"
+        ],
+        "mode": "standard",
+        "model": "gpt-6.1-terra",
+        "inputTokens": 5000,
+        "outputTokens": 5000,
+        "reservedUsd": 0.03,
+        "profileRevision": "qa1"
+      },
+      {
+        "id": "synthetic_order_01_2026-12-03_2026-12-07",
+        "dates": [
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-05",
+          "2026-12-06",
+          "2026-12-07"
+        ],
+        "mode": "batch",
+        "model": "gpt-6.1-terra",
+        "inputTokens": 17000,
+        "outputTokens": 25000,
+        "reservedUsd": 0.071,
+        "profileRevision": "qa1"
+      },
+      {
+        "id": "synthetic_order_01_2026-12-08_2026-12-12",
+        "dates": [
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12"
+        ],
+        "mode": "batch",
+        "model": "gpt-6.1-terra",
+        "inputTokens": 17000,
+        "outputTokens": 25000,
+        "reservedUsd": 0.071,
+        "profileRevision": "qa1"
+      },
+      {
+        "id": "synthetic_order_01_2026-12-13_2026-12-17",
+        "dates": [
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17"
+        ],
+        "mode": "batch",
+        "model": "gpt-6.1-terra",
+        "inputTokens": 17000,
+        "outputTokens": 25000,
+        "reservedUsd": 0.071,
+        "profileRevision": "qa1"
+      },
+      {
+        "id": "synthetic_order_01_2026-12-18_2026-12-22",
+        "dates": [
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22"
+        ],
+        "mode": "batch",
+        "model": "gpt-6.1-terra",
+        "inputTokens": 17000,
+        "outputTokens": 25000,
+        "reservedUsd": 0.071,
+        "profileRevision": "qa1"
+      },
+      {
+        "id": "synthetic_order_01_2026-12-23_2026-12-27",
+        "dates": [
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27"
+        ],
+        "mode": "batch",
+        "model": "gpt-6.1-terra",
+        "inputTokens": 17000,
+        "outputTokens": 25000,
+        "reservedUsd": 0.071,
+        "profileRevision": "qa1"
+      },
+      {
+        "id": "synthetic_order_01_2026-12-28_2026-12-30",
+        "dates": [
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30"
+        ],
+        "mode": "batch",
+        "model": "gpt-6.1-terra",
+        "inputTokens": 11000,
+        "outputTokens": 15000,
+        "reservedUsd": 0.043,
+        "profileRevision": "qa1"
+      }
+    ],
+    "saved": [],
+    "waiting": [],
+    "past": [],
+    "blocked": [],
+    "reservedUsd": 0.458,
+    "periodStart": "2026-12-01",
+    "periodEndExclusive": "2026-12-31"
+  }
+}

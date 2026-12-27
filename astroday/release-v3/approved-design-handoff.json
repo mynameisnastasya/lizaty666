@@ -1,0 +1,108 @@
+{
+  "status": "approved_visual_reference_not_production",
+  "wonder": {
+    "fileId": "01a23088-afe2-7562-abc6-e2518499ab30",
+    "pageId": "01a23088-afe4-7085-bbe9-e5ed16849875",
+    "prototypeId": "jed",
+    "revision": 13,
+    "url": "https://app.wonder.so/nastasya1449/files/01a23088-afe2-7562-abc6-e2518499ab30/branches/main/pages/01a23088-afe4-7085-bbe9-e5ed16849875"
+  },
+  "tokens": [
+    {
+      "name": "astro/rose",
+      "type": "color",
+      "value": "#f4a8b9"
+    },
+    {
+      "name": "astro/button-ink",
+      "type": "color",
+      "value": "#340914"
+    },
+    {
+      "name": "astro/deep-wine",
+      "type": "color",
+      "value": "#773247"
+    },
+    {
+      "name": "astro/wine",
+      "type": "color",
+      "value": "#340914"
+    },
+    {
+      "name": "astro/ground",
+      "type": "color",
+      "value": "#111013"
+    },
+    {
+      "name": "astro/card",
+      "type": "color",
+      "value": "#20191d"
+    },
+    {
+      "name": "astro/action",
+      "type": "color",
+      "value": "#f4ebea"
+    },
+    {
+      "name": "astro/gold",
+      "type": "color",
+      "value": "#c9a66c"
+    },
+    {
+      "name": "astro/muted",
+      "type": "color",
+      "value": "#d0c1c6"
+    },
+    {
+      "name": "astro/ink",
+      "type": "color",
+      "value": "#f4ebea"
+    },
+    {
+      "name": "astro/line",
+      "type": "color",
+      "value": "#49323a"
+    },
+    {
+      "name": "font/body",
+      "type": "fontFamily",
+      "value": "Manrope"
+    },
+    {
+      "name": "astro/selected",
+      "type": "color",
+      "value": "#622034"
+    },
+    {
+      "name": "astro/ivory",
+      "type": "color",
+      "value": "#f5f0e9"
+    },
+    {
+      "name": "font/display",
+      "type": "fontFamily",
+      "value": "Cormorant Garamond"
+    }
+  ],
+  "screens": [
+    "loading",
+    "home",
+    "daily",
+    "month",
+    "wealth",
+    "moon",
+    "transits",
+    "chart",
+    "profile",
+    "access",
+    "reflection",
+    "calendar",
+    "invite",
+    "gift",
+    "renew",
+    "birthday",
+    "variantB"
+  ],
+  "portrait": "Use exact approved original portrait in Wonder; do not generate replacement.",
+  "implementation": "Map these visual tokens onto existing production theme and components. No copy of demo state or hardcoded forecast data. Keep existing Telegram auth, user records, consent and payments. Do not publish until chart and first forecast work from real validated profile and all links pass QA."
+}

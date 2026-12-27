@@ -1,0 +1,32 @@
+BEGIN;
+INSERT INTO astroday_worker_v3.budget(scope,day,limit_microusd) VALUES('reconcile-qa','2026-12-01',1000000);
+SELECT astroday_worker_v3.reserve_run('reconcile_qa_01','qa-owner','qa-order','rev','reconcile-qa','2026-12-01','gpt-6.1-terra','2026-12-01','2027-01-01',ARRAY['2026-12-03'::date],100000,'[{"id":"a"}]'::jsonb,'{}');
+SELECT astroday_worker_v3.reserve_run('reconcile_qa_02','qa-owner','qa-order','rev','reconcile-qa','2026-12-01','gpt-6.1-terra','2026-12-01','2027-01-01',ARRAY['2026-12-04'::date],100000,'[{"id":"b"}]'::jsonb,'{}');
+DO $$
+DECLARE r astroday_worker_v3.runs%ROWTYPE;
+BEGIN
+ PERFORM astroday_worker_v3.checkpoint('reconcile_qa_01','reserved','uploading');
+ IF astroday_worker_v3.release_unsubmitted('reconcile_qa_01') THEN RAISE EXCEPTION 'fresh_upload_released'; END IF;
+ UPDATE astroday_worker_v3.runs SET updated_at=now()-interval '11 minutes' WHERE id='reconcile_qa_01';
+ IF NOT astroday_worker_v3.release_unsubmitted('reconcile_qa_01') THEN RAISE EXCEPTION 'stale_upload_not_released'; END IF;
+ IF astroday_worker_v3.release_unsubmitted('reconcile_qa_01') THEN RAISE EXCEPTION 'double_release'; END IF;
+ IF EXISTS(SELECT 1 FROM astroday_worker_v3.days WHERE run_id='reconcile_qa_01') THEN RAISE EXCEPTION 'day_claim_not_released'; END IF;
+ IF (SELECT reserved_microusd FROM astroday_worker_v3.budget WHERE scope='reconcile-qa' AND day='2026-12-01')<>100000 THEN RAISE EXCEPTION 'wrong_budget'; END IF;
+ PERFORM astroday_worker_v3.checkpoint('reconcile_qa_02','reserved','uploading');
+ PERFORM astroday_worker_v3.checkpoint('reconcile_qa_02','uploading','file_ready','{"fileId":"file-qa"}');
+ PERFORM astroday_worker_v3.checkpoint('reconcile_qa_02','file_ready','creating');
+ UPDATE astroday_worker_v3.runs SET updated_at=now()-interval '11 minutes' WHERE id='reconcile_qa_02';
+ IF astroday_worker_v3.release_unsubmitted('reconcile_qa_02') THEN RAISE EXCEPTION 'ambiguous_charge_released'; END IF;
+ IF astroday_worker_v3.adopt_batch('reconcile_qa_02','batch_qa','file-wrong','completed') THEN RAISE EXCEPTION 'wrong_file_adopted'; END IF;
+ IF NOT astroday_worker_v3.adopt_batch('reconcile_qa_02','batch_qa','file-qa','completed') THEN RAISE EXCEPTION 'batch_not_adopted'; END IF;
+ IF astroday_worker_v3.adopt_batch('reconcile_qa_02','batch_qa','file-qa','completed') THEN RAISE EXCEPTION 'double_adoption'; END IF;
+ IF astroday_worker_v3.mark_cleaned('reconcile_qa_02') THEN RAISE EXCEPTION 'premature_cleanup'; END IF;
+ PERFORM astroday_worker_v3.checkpoint('reconcile_qa_02','submitted','terminal','{"providerStatus":"completed","outputId":"file-out"}');
+ PERFORM astroday_worker_v3.settle_run('reconcile_qa_02',50000);
+ UPDATE astroday_worker_v3.runs SET state='imported' WHERE id='reconcile_qa_02';
+ IF NOT astroday_worker_v3.mark_cleaned('reconcile_qa_02') THEN RAISE EXCEPTION 'cleanup_not_saved'; END IF;
+ SELECT * INTO r FROM astroday_worker_v3.runs WHERE id='reconcile_qa_02';
+ IF r.cleaned_at IS NULL OR r.jsonl IS NOT NULL OR r.actual_microusd<>50000 THEN RAISE EXCEPTION 'bad_cleanup_checkpoint'; END IF;
+ RAISE NOTICE 'ASTRODAY reconciliation SQL assertions passed';
+END $$;
+ROLLBACK;

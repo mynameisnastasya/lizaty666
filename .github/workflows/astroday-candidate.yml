@@ -1,0 +1,67 @@
+name: ASTRODAY candidate integration
+on:
+  pull_request:
+    paths:
+      - 'astroday/release-v3/**'
+      - '.github/workflows/astroday-candidate.yml'
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test astroday/release-v3/*.test.mjs
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: synthetic-ci-only
+          POSTGRES_DB: astroday_qa
+        options: >-
+          --health-cmd "pg_isready -U postgres -d astroday_qa"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply candidate schema and transaction functions to disposable PostgreSQL
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -eu
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d astroday_qa -v ON_ERROR_STOP=1 < astroday/release-v3/worker-v3-schema-candidate.sql
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d astroday_qa -v ON_ERROR_STOP=1 < astroday/release-v3/worker-v3-transactions.sql
+      - name: Test reservation replay, budget cap and settlement
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: docker exec -i "$PG_CONTAINER" psql -U postgres -d astroday_qa -v ON_ERROR_STOP=1 < astroday/release-v3/worker-v3-transaction-tests.sql
+      - name: Apply and test persistent Batch checkpoints
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -eu
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d astroday_qa -v ON_ERROR_STOP=1 < astroday/release-v3/worker-v3-checkpoints.sql
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d astroday_qa -v ON_ERROR_STOP=1 < astroday/release-v3/worker-v3-checkpoint-tests.sql
+      - name: Apply and test provider reconciliation and cleanup
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -eu
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d astroday_qa -v ON_ERROR_STOP=1 < astroday/release-v3/worker-v3-reconcile.sql
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d astroday_qa -v ON_ERROR_STOP=1 < astroday/release-v3/worker-v3-reconcile-tests.sql
+      - name: Apply and test global outstanding cap and admin alert deduplication
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -eu
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d astroday_qa -v ON_ERROR_STOP=1 < astroday/release-v3/worker-v3-outstanding-guard.sql
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d astroday_qa -v ON_ERROR_STOP=1 < astroday/release-v3/worker-v3-outstanding-guard-tests.sql
