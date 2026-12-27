@@ -1,0 +1,1 @@
+var e="https://lizty666.site",t="https://t.me/Liz_ty666",s="https://t.me/ask_the_witch666",p="https://www.instagram.com/liz_ty666/",r="https://t.me/Lizty666bot?startapp",i=a=>t+"?text="+encodeURIComponent(a);export{r as ASTRODAY_BOT,s as CHANNEL,p as IG,e as SITE_URL,t as TG,i as askLiza};
